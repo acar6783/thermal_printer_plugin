@@ -72,10 +72,6 @@ internal class PrinterManager(context: Context) {
         val adapter = bluetoothManager?.adapter
             ?: throw IllegalStateException("Bluetooth is not supported on this device")
 
-        if (!adapter.isEnabled) {
-            throw IllegalStateException("Bluetooth is disabled")
-        }
-
         adapter.bondedDevices
             .sortedWith(compareBy({ it.name ?: "" }, { it.address ?: "" }))
             .map { device ->
@@ -173,8 +169,9 @@ internal class PrinterManager(context: Context) {
                 adapter.cancelDiscovery()
             }
 
-            if (!adapter.startDiscovery()) {
-                throw IllegalStateException("Bluetooth discovery could not be started")
+            val classicDiscoveryStarted = adapter.startDiscovery()
+            if (!classicDiscoveryStarted) {
+                finishedLatch.countDown()
             }
 
             try {

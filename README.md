@@ -48,4 +48,3 @@ For discovery on some vendor ROMs, requesting location permission at runtime can
 
 - Add ESC/POS helpers on the Dart side and send bytes with `printBytes`
 - Add a serialized print queue and bounded reconnect retry logic if you need unattended printing
-

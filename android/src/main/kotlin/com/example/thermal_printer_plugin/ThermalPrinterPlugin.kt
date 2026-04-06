@@ -118,7 +118,13 @@ class ThermalPrinterPlugin :
             } catch (exception: SecurityException) {
                 postError(result, "PERMISSION_DENIED", exception.message)
             } catch (exception: IllegalStateException) {
-                postError(result, "PRINTER_STATE_ERROR", exception.message)
+                val message = exception.message ?: "Printer state error"
+                val code = when {
+                    message.contains("Bluetooth is disabled", ignoreCase = true) -> "BLUETOOTH_DISABLED"
+                    message.contains("not supported", ignoreCase = true) -> "BLUETOOTH_UNAVAILABLE"
+                    else -> "PRINTER_STATE_ERROR"
+                }
+                postError(result, code, message)
             } catch (exception: Exception) {
                 postError(result, "PRINTER_ERROR", exception.message)
             }
