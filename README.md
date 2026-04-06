@@ -4,8 +4,10 @@ A Flutter plugin for Android Bluetooth Classic thermal printers. The plugin keep
 
 ## Supported flow
 
-- List paired Bluetooth printers and select one in the example app
-- Connect to a paired Bluetooth printer with its MAC address
+- Scan nearby Bluetooth devices from the app
+- Pair a discovered device from the app when needed
+- List already paired Bluetooth printers
+- Connect to a printer with its MAC address
 - Keep the socket open across multiple print calls
 - Print plain text or raw ESC/POS bytes
 - Disconnect explicitly when the session ends
@@ -18,8 +20,14 @@ import 'package:thermal_printer_plugin/thermal_printer_plugin.dart';
 
 final printer = ThermalPrinterPlugin();
 
-final pairedPrinters = await printer.getBondedDevices();
-await printer.connect(pairedPrinters.first.macAddress);
+final discovered = await printer.scanDevices(timeoutSeconds: 6);
+final target = discovered.first;
+
+if (!target.isBonded) {
+	await printer.pairDevice(target.macAddress);
+}
+
+await printer.connect(target.macAddress);
 await printer.printText('TEST FISI');
 await printer.printBytes(Uint8List.fromList([0x1B, 0x40]));
 await printer.disconnect();
@@ -28,8 +36,7 @@ await printer.disconnect();
 ## Android permissions
 
 The plugin manifest declares the Bluetooth permissions required for Android 12+ and legacy Android versions. Your app still needs to request `BLUETOOTH_CONNECT` at runtime before calling `connect`.
-
-This package expects the printer to already be paired from Android system settings. Device scanning is intentionally out of scope for the current version so the print pipeline stays predictable.
+For discovery on some vendor ROMs, requesting location permission at runtime can still be required.
 
 ## Implementation notes
 
